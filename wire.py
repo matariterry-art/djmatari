@@ -40,9 +40,9 @@ def parse(raw, source):
     return out
 
 
-def pick(items, skip, now, seen, limit=12, per=4):
+def pick(items, skip, now, seen, limit=12, per=4, days=4):
     bad = re.compile(r"\b(?:%s)" % "|".join(map(re.escape, skip)), re.I)
-    cut, count, out = (now - timedelta(days=4)).isoformat(), {}, []
+    cut, count, out = (now - timedelta(days=days)).isoformat(), {}, []
     ahead = (now + timedelta(minutes=10)).isoformat()
     for i in sorted(items, key=lambda x: x["time"], reverse=True):
         key = i["title"].lower()
@@ -67,7 +67,7 @@ def main():
                 print("ok  ", section, name, len(got))
             except Exception as e:
                 print("skip", section, name, type(e).__name__)
-        kept = pick(items, cfg["skip_words"], now, seen) or [i for i in last if i.get("section") == section]
+        kept = pick(items, cfg["skip_words"], now, seen, days=9 if section == "business" else 4) or [i for i in last if i.get("section") == section]
         wire += [dict(i, section=section) for i in kept]
         print("kept", section, len(kept))
     json.dump(wire, open("data/wire.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
