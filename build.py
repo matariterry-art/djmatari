@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 os.chdir(ROOT)
 load = lambda n: json.load(open("data/%s.json" % n, encoding="utf-8"))
 S, RELEASES, PRODUCTS, BOOKS, STORIES = (load(n) for n in ("site", "releases", "products", "books", "stories"))
+PROOF, PACKAGES = load("proof"), load("packages")
 WIRE = load("wire") if os.path.exists("data/wire.json") else []
 BASE = "https://" + S["domain"] + "/"
 SINGLE = RELEASES[0]
@@ -102,15 +103,34 @@ def singles():
 
 
 def fan_band():
-    if S["fan_list_form_action"]:
-        form = ('<form class="join" method="post" action="%s"><label for="fan-email">Your email</label><div><input id="fan-email" name="email" type="email" '
-                'autocomplete="email" required><button class="btn">Join the list</button></div></form>') % e(S["fan_list_form_action"])
-    else:
-        form = '<div class="btns"><a class="btn" href="%s">Join by email</a></div><p class="fine">Or write to %s with the subject “Fan list.”</p>' % (
-            mail(S["email_general"], "Fan list", "Add me to the DJ Matari fan list.\n\nFirst name:\nCity:\n"), e(S["email_general"]))
+    """Sign-up box. With no list service yet it writes an email for the fan to send; with one, it posts straight to it."""
+    live = S["fan_list_form_action"]
+    form = ('<form class="join" %s><label>First name<input name="%s" autocomplete="given-name" required></label>'
+            '<label>Email<input name="%s" type="email" autocomplete="email" required></label><button class="btn">Send me the wallpapers</button>'
+            '<p class="fine">%s</p><p class="done" role="status" hidden></p></form>') % (
+        ('method="post" action="%s"' % e(live)) if live else 'data-to="%s"' % e(S["email_general"]),
+        e(S.get("fan_list_name_field") or "name"), e(S.get("fan_list_email_field") or "email"),
+        "Unsubscribe any time." if live else "This opens your email app with the message written. Press send and you are on the list.")
     soc = "".join('<a class="btn line" %s>%s</a>' % (ext(u), e(n)) for n, u in S["social"])
-    return ('<section class="band rose"><div class="in two"><div><h2>Get on the list</h2><p>New music, show dates and merch drops go to the list first.</p>%s</div>'
-            '<div><h2>Follow and tag</h2><p>Post your night move to the song with #MakeTheNightMove and tag @djmatari.</p><div class="btns">%s</div></div></div></section>') % (form, soc)
+    return ('<section class="band rose"><div class="in two"><div><h2>Get on the list</h2><p>Join and get three “Make the Night Move” phone wallpapers, free. New music, show dates and merch drops go to the list first.</p><img class="gift" src="img/wallpapers.jpg" alt="Three phone wallpapers: the Make the Night Move cover, a Night Move lettering and a lyric" width="1200" height="800" loading="lazy">%s</div>'
+            '<div><h2>Follow and tag</h2><p>Post your night move to the song with #MakeTheNightMove and tag @djmatari on Instagram or @terrydjmatari on TikTok.</p><div class="btns">%s</div></div></div></section>') % (form, soc)
+
+
+def proof():
+    """The track record. Quotes and past events appear only once real ones are in data/proof.json."""
+    out = '<div class="facts">%s</div>' % "".join('<a href="%s"><b>%s</b><span>%s</span></a>' % (u, e(a), e(b)) for a, b, u in PROOF["facts"])
+    if PROOF["quotes"]:
+        out += '<div class="grid2 quotes">%s</div>' % "".join('<blockquote><p class="lyric">“%s”</p><cite>%s, %s</cite></blockquote>' % (e(q["quote"]), e(q["name"]), e(q["role"])) for q in PROOF["quotes"])
+    if PROOF["events"]:
+        out += '<div class="grid3 pics">%s</div>' % "".join('<figure><img src="img/%s" alt="%s" loading="lazy"><figcaption>%s, %s, %s</figcaption></figure>' % (
+            e(v["image"]), e(v["alt"]), e(v["title"]), e(v["place"]), nice(v["date"])) for v in PROOF["events"])
+    return '<section class="band wine"><div class="in"><h2>The work so far</h2>%s</div></section>' % out
+
+
+def packages():
+    return '<div class="grid3 packs">%s</div>' % "".join('<article%s><h3>%s</h3><p>%s</p><ul>%s</ul><b>%s</b><a class="btn small" href="#bookform" data-pack="%s">Choose this</a></article>' % (
+        ' class="lead"' if p.get("lead") else "", e(p["name"]), e(p["line"]), "".join("<li>%s</li>" % e(i) for i in p["includes"]),
+        "From " + e(p["from"]) if p["from"] else "Price quoted for your date", e(p["type"])) for p in PACKAGES)
 
 
 # ------------------------------------------------------------ pages
@@ -125,7 +145,8 @@ def p_home():
 <section class="band"><div class="in"><div class="head"><h2>Newsroom</h2><a href="newsroom.html">All stories</a></div>
 <div class="news"><div>{story_card(OWN[0], True)}</div><div>{"".join(story_card(s) for s in OWN[1:3])}</div>
 <div class="side"><h3>Music headlines</h3>{wire_list(5)}</div></div></div></section>
-<section class="band wine"><div class="in"><div class="head"><h2>The music</h2><a href="music.html">Full catalog</a></div>{singles()}</div></section>
+<section class="band ivory"><div class="in"><div class="head"><h2>The music</h2><a href="music.html">Full catalog</a></div>{singles()}</div></section>
+{proof()}
 <section class="split"><img src="img/dj-matari-hat.jpg" alt="DJ Matari in a brown fedora and dark sunglasses at dusk" loading="lazy"><div><h2>Bring DJ Matari to your city</h2>
 <p>Live shows, DJ sets, club nights, festivals, private and corporate events, red carpets, radio and TV. Based in Los Angeles and ready to fly.</p>
 <div class="btns"><a class="btn" href="book.html">Request a booking</a><a class="btn line" href="press.html">Press kit</a></div></div></section>
@@ -195,10 +216,11 @@ def p_about():
 
 def p_book():
     f = lambda i, l, t="text", a="": f'<label for="{i}">{l}<input id="{i}" name="{i}" type="{t}" {a}></label>'
-    return f'''<section class="band top"><div class="in two book"><div><h1>Book DJ Matari</h1><p class="intro">Live shows, DJ sets, club nights, festivals, private and corporate events, red carpets, radio, TV and podcasts. Fly-in dates are welcome worldwide.</p>
+    return f'''<section class="band wine top"><div class="in"><h1>Book DJ Matari</h1><p class="intro">Pick a starting point, then tell us about your night.</p>{packages()}</div></section>
+<section class="band"><div class="in two book"><div><h2>Your request</h2><p class="intro">Live shows, DJ sets, club nights, festivals, private and corporate events, red carpets, radio, TV and podcasts. Fly-in dates are welcome worldwide.</p>
 <p>Fill this in and your email app opens with the request written for you. Or write straight to:</p><p class="addr"><a href="{mail(S["email_booking"], "Booking DJ Matari")}">{e(S["email_booking"])}</a></p>
 <img src="img/dj-matari-hat.jpg" alt="DJ Matari in a brown fedora and dark sunglasses at dusk" loading="lazy"></div>
-<form id="bookform" data-to="{e(S["email_booking"])}"><label for="bk-type">What are you booking?<select id="bk-type" name="bk-type"><option>Live show</option><option>DJ set</option><option>Private or corporate event</option><option>Interview or podcast</option><option>Brand partnership</option><option>Something else</option></select></label>
+<form id="bookform" data-to="{e(S["email_booking"])}"><label for="bk-type">What are you booking?<select id="bk-type" name="bk-type"><option>The Night Move</option><option>DJ set</option><option>Live show</option><option>Private or corporate event</option><option>Interview or podcast</option><option>Brand partnership</option><option>Something else</option></select></label>
 {f("bk-name", "Your name", a='autocomplete="name" required')}{f("bk-mail", "Your email", "email", 'autocomplete="email" required')}{f("bk-date", "Event date", "date")}{f("bk-city", "City and venue")}{f("bk-budget", "Budget")}
 <label for="bk-note">Tell us about it<textarea id="bk-note" name="bk-note" rows="5"></textarea></label><button class="btn">Write my request</button><p id="bk-done" role="status"></p></form></div></section>'''
 
@@ -209,13 +231,20 @@ def p_press():
 <div class="two"><div><h2>Short bio</h2><p>DJ Matari is a Los Angeles DJ, songwriter and producer whose singles span gospel (“Greatness,” 2013), dance (“It Gets Sweeter,” 2025) and R&amp;B (“Make the Night Move,” 2026). DJ Matari is the stage name of Terry Bryant, Hollywood celebrity publicist, digital media producer and author, and is represented by PR STARPOWER.</p></div>
 <div><h2>The single</h2><dl><div><dt>Title</dt><dd>Make the Night Move</dd></div><div><dt>Released</dt><dd>{nice(SINGLE["date"])}</dd></div><div><dt>Genre</dt><dd>{e(SINGLE["genre"])}</dd></div><div><dt>ISRC</dt><dd>{SINGLE["isrc"]}</dd></div><div><dt>UPC</dt><dd>{SINGLE["upc"]}</dd></div></dl>{listen(SINGLE, 2)}</div></div></div></section>
 <section class="band wine"><div class="in"><h2>Photos and artwork</h2><div class="grid3 pics">{"".join(f'<figure><a href="img/{a}"><img src="img/{a}" alt="{e(b)}" loading="lazy"></a><figcaption>{e(b)}</figcaption></figure>' for a, b in pics)}</div><p class="fine">Credit: Courtesy of DJ Matari / PR STARPOWER.</p></div></section>
-<section class="band"><div class="in"><h2>Releases and features</h2>{elsewhere_list()}</div></section>{fan_band()}'''
+<section class="band"><div class="in"><h2>Releases and features</h2>{elsewhere_list()}</div></section>{proof()}{fan_band()}'''
 
 
 def p_links():
     items = [("Hear “Make the Night Move”", "make-the-night-move.html"), ("Shop the first drop", "shop.html"), ("Newsroom", "newsroom.html"), ("Book DJ Matari", "book.html"), ("Books by Terry Bryant", "books.html")]
     return ('<section class="band top linkpage"><div class="in"><img src="img/make-the-night-move-700.jpg" alt="Make the Night Move cover art"><h1>DJ Matari</h1>%s</div></section>'
             % ("".join('<a class="btn%s" href="%s">%s</a>' % ("" if i == 0 else " line", u, e(t)) for i, (t, u) in enumerate(items)) + "".join('<a class="btn line" %s>%s</a>' % (ext(u), e(n)) for n, u in S["social"])))
+
+
+def p_gift():
+    w = [("cover", "The cover"), ("night", "Night Move lettering"), ("lyric", "The lyric")]
+    return f'''<section class="band top"><div class="in"><h1>Your wallpapers</h1><p class="intro">Tap one, then press and hold the picture to save it to your phone.</p>
+<div class="grid3 walls">{"".join(f'<figure><a href="img/wallpaper-{a}.jpg"><img src="img/wallpaper-{a}.jpg" alt="{b} phone wallpaper" loading="lazy"></a><figcaption>{b}</figcaption></figure>' for a, b in w)}</div>
+<div class="btns"><a class="btn" href="make-the-night-move.html">Play the song</a></div></div></section>'''
 
 
 def p_privacy():
@@ -237,6 +266,7 @@ PAGES = {
     "press": ("DJ Matari Press Kit: Bio, Photos and Song Facts", "Bio, photos, song facts and media contact for DJ Matari and “Make the Night Move.”", p_press),
     "book": ("Book DJ Matari for Shows, DJ Sets and Interviews", "Book DJ Matari for live shows, DJ sets, private events, radio, TV and podcasts worldwide.", p_book),
     "links": ("DJ Matari | All Links", "Every DJ Matari link in one place: music, merch, news, bookings and books.", p_links),
+    "gift": ("Your Make the Night Move Wallpapers | DJ Matari", "Free phone wallpapers for the DJ Matari list.", p_gift),
     "privacy": ("Privacy | DJ Matari", "How djmatari.com handles your information.", p_privacy),
 }
 for r in RELEASES:
@@ -291,7 +321,7 @@ def page(slug):
     story = next((s for s in OWN if s["slug"] == slug), None)
     img = BASE + "img/" + (story["image"] if story else "share-make-the-night-move.jpg")
     verify = "".join('<meta name="%s" content="%s">' % (n, e(S[k])) for n, k in (("google-site-verification", "google_verify"), ("msvalidate.01", "bing_verify")) if S[k])
-    robots = '<meta name="robots" content="noindex">' if slug == "links" else '<meta name="robots" content="index,follow,max-image-preview:large">'
+    robots = '<meta name="robots" content="noindex">' if slug in ("links", "gift") else '<meta name="robots" content="index,follow,max-image-preview:large">'
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}">{robots}{verify}
 <link rel="canonical" href="{url}"><link rel="alternate" type="application/rss+xml" title="DJ Matari Newsroom" href="{BASE}feed.xml"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -319,7 +349,7 @@ def build():
         write("docs/" + S["google_file"], "google-site-verification: " + S["google_file"])
     write("docs/robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\nSitemap: %snews-sitemap.xml\n" % (BASE, BASE))
     write("docs/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % "".join(
-        "<url><loc>%s%s</loc></url>" % (BASE, "" if s == "index" else s + ".html") for s in PAGES if s != "links"))
+        "<url><loc>%s%s</loc></url>" % (BASE, "" if s == "index" else s + ".html") for s in PAGES if s not in ("links", "gift")))
     fresh = [s for s in OWN if NOW - datetime.strptime(s["date"], "%Y-%m-%d").replace(tzinfo=PT) < timedelta(days=2)]
     write("docs/news-sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">%s</urlset>\n' % "".join(
         "<url><loc>%s%s.html</loc><news:news><news:publication><news:name>DJ Matari Newsroom</news:name><news:language>en</news:language></news:publication><news:publication_date>%s</news:publication_date><news:title>%s</news:title></news:news></url>" % (

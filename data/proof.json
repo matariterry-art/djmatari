@@ -1,0 +1,10 @@
+{
+  "_note": "Real items only. quotes: {quote, name, role}. events: {title, date (YYYY-MM-DD), place, image (file in docs/img), alt}. Empty lists show nothing.",
+  "facts": [
+    ["Since 2013", "Three singles across gospel, dance and R&B", "music.html"],
+    ["Worldwide", "“Make the Night Move” is streaming on Spotify, Apple Music, Deezer and more", "make-the-night-move.html"],
+    ["Six books", "The Hollywood Now series, written as Terry Bryant", "books.html"]
+  ],
+  "quotes": [],
+  "events": []
+}

@@ -1,0 +1,5 @@
+[
+  {"name": "DJ set", "type": "DJ set", "line": "Clubs, lounges, brand nights and after-parties.", "includes": ["R&B, hip-hop, dance and house", "Music planned with you before the night", "Set length to fit your event"], "from": ""},
+  {"name": "The Night Move", "type": "The Night Move", "line": "A DJ set with “Make the Night Move” performed in the room.", "includes": ["Everything in the DJ set", "“Make the Night Move” performed live", "Photo time with your guests"], "from": "", "lead": true},
+  {"name": "Private or corporate event", "type": "Private or corporate event", "line": "Weddings, birthdays, galas and company parties.", "includes": ["Playlist built around your guests", "Your must-play and do-not-play list", "Travel worldwide, quoted separately"], "from": ""}
+]
