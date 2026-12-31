@@ -153,7 +153,7 @@ def p_home():
 <div class="side"><h3>Industry headlines</h3>{wire_list(6)}</div></div></div></section>
 <section class="band ivory"><div class="in"><div class="head"><h2>The music</h2><a href="music.html">Full catalog</a></div>{singles()}</div></section>
 {proof()}
-<section class="split"><img src="img/dj-matari-hat.jpg" alt="DJ Matari in a brown fedora and dark sunglasses at dusk" loading="lazy"><div><h2>Bring DJ Matari to your city</h2>
+<section class="split"><img src="img/dj-matari-coat.jpg" alt="DJ Matari in a rose-embroidered tuxedo with a pink neon glow" loading="lazy"><div><h2>Bring DJ Matari to your city</h2>
 <p>Live shows, DJ sets, club nights, festivals, private and corporate events, red carpets, radio and TV. Based in Los Angeles and ready to fly.</p>
 <div class="btns"><a class="btn" href="book.html">Request a booking</a><a class="btn line" href="press.html">Press kit</a></div></div></section>
 {fan_band()}
@@ -230,14 +230,14 @@ def p_book():
     return f'''<section class="band wine top"><div class="in"><h1>Book DJ Matari</h1><p class="intro">Pick a starting point, then tell us about your night.</p>{packages()}</div></section>
 <section class="band"><div class="in two book"><div><h2>Your request</h2><p class="intro">Live shows, DJ sets, club nights, festivals, private and corporate events, red carpets, radio, TV and podcasts. Fly-in dates are welcome worldwide.</p>
 <p>Fill this in and your email app opens with the request written for you. Or write straight to:</p><p class="addr"><a href="{mail(S["email_booking"], "Booking DJ Matari")}">{e(S["email_booking"])}</a></p>
-<img src="img/dj-matari-hat.jpg" alt="DJ Matari in a brown fedora and dark sunglasses at dusk" loading="lazy"></div>
+<img src="img/dj-matari-coat.jpg" alt="DJ Matari in a rose-embroidered tuxedo with a pink neon glow" loading="lazy"></div>
 <form id="bookform" data-to="{e(S["email_booking"])}"><label for="bk-type">What are you booking?<select id="bk-type" name="bk-type"><option>The Night Move</option><option>DJ set</option><option>Live show</option><option>Private or corporate event</option><option>Interview or podcast</option><option>Brand partnership</option><option>Something else</option></select></label>
 {f("bk-name", "Your name", a='autocomplete="name" required')}{f("bk-mail", "Your email", "email", 'autocomplete="email" required')}{f("bk-date", "Event date", "date")}{f("bk-city", "City and venue")}{f("bk-budget", "Budget")}
 <label for="bk-note">Tell us about it<textarea id="bk-note" name="bk-note" rows="5"></textarea></label><button class="btn">Write my request</button><p id="bk-done" role="status"></p></form></div></section>'''
 
 
 def p_press():
-    pics = [("make-the-night-move-cover.jpg", "Cover art, “King of the City”"), ("dj-matari-rose-tux.jpg", "DJ Matari, rose tuxedo"), ("dj-matari-hat.jpg", "DJ Matari, brown fedora")]
+    pics = [("make-the-night-move-cover.jpg", "Cover art, “King of the City”"), ("dj-matari-rose-tux.jpg", "DJ Matari, rose tuxedo"), ("dj-matari-coat.jpg", "DJ Matari, rose tuxedo in neon")]
     return f'''<section class="band top"><div class="in"><h1>Press kit</h1><p class="intro">Everything a station, writer or promoter needs. Interviews and review copies: <a href="{mail(S["email_general"], "Press: DJ Matari")}">{e(S["email_general"])}</a></p>
 <div class="two"><div><h2>Short bio</h2><p>DJ Matari is a Los Angeles DJ, songwriter and producer whose singles span gospel (“Greatness,” 2013), dance (“It Gets Sweeter,” 2025) and R&amp;B (“Make the Night Move,” 2026). DJ Matari is the stage name of Terry Bryant, Hollywood celebrity publicist, digital media producer and author, and is represented by PR STARPOWER.</p></div>
 <div><h2>The single</h2><dl><div><dt>Title</dt><dd>Make the Night Move</dd></div><div><dt>Released</dt><dd>{nice(SINGLE["date"])}</dd></div><div><dt>Genre</dt><dd>{e(SINGLE["genre"])}</dd></div><div><dt>ISRC</dt><dd>{SINGLE["isrc"]}</dd></div><div><dt>UPC</dt><dd>{SINGLE["upc"]}</dd></div></dl>{listen(SINGLE, 2)}</div></div></div></section>
