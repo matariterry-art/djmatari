@@ -144,7 +144,7 @@ def p_home():
     return f'''
 <section class="hero"><div class="say"><p class="tagline">The new single, out now worldwide</p><h1>Make the Night Move</h1>
 <p class="lyric">“Come make the night move, I saved a little room for you.”</p>{listen(SINGLE, 2)}
-<p class="more"><a href="make-the-night-move.html">All streaming links and the story of the song</a></p></div>
+<p class="more"><a href="shop.html">Hear it, then wear it: see the first drop</a></p><p class="more"><a href="make-the-night-move.html">All streaming links and the story of the song</a></p></div>
 <img src="img/make-the-night-move-cover.jpg" alt="Make the Night Move cover: DJ Matari in a rose-embroidered tuxedo under pink neon and a night skyline" width="1400" height="1400"></section>
 <section class="band ivory"><div class="in"><div class="head"><h2>The first drop</h2><a href="shop.html">See the whole shop</a></div>
 <div class="grid3">{"".join(product_card(p) for p in PRODUCTS[:3])}</div><p class="fine">{shop_note()}</p></div></section>
