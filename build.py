@@ -366,7 +366,7 @@ def build():
         "<url><loc>%s%s.html</loc><news:news><news:publication><news:name>DJ Matari Newsroom</news:name><news:language>en</news:language></news:publication><news:publication_date>%s</news:publication_date><news:title>%s</news:title></news:news></url>" % (
             BASE, s["slug"], s["date"], xesc(s["title"])) for s in fresh))
     items = "".join('<item><title>%s</title><link>%s%s.html</link><guid>%s%s.html</guid><pubDate>%s</pubDate><description>%s</description><media:content url="%simg/%s" medium="image"/></item>' % (
-        xesc(s["title"]), BASE, s["slug"], BASE, s["slug"], format_datetime(datetime.strptime(s["date"], "%Y-%m-%d").replace(hour=12, tzinfo=PT)), xesc(s["dek"]), BASE, s["image"]) for s in OWN)
+        xesc(s["title"]), BASE, s["slug"], BASE, s["slug"], format_datetime(datetime.strptime(s["date"], "%Y-%m-%d").replace(hour=12, tzinfo=PT)), xesc(s["dek"]), BASE, s["image"]) for s in OWN if s.get("social", True))
     write("docs/feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>DJ Matari Newsroom</title><link>%s</link><atom:link rel="self" href="%sfeed.xml"/><atom:link rel="hub" href="https://pubsubhubbub.appspot.com/"/><description>%s</description>%s</channel></rss>\n' % (BASE, BASE, xesc(DESC), items))
     # Google and Meta shopping catalogs read this file. It lists an item only once it has a price and a buy link.
     live = [p for p in PRODUCTS if p["buy"] and p["price"]]
