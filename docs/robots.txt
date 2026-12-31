@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://djmatari.com/sitemap.xml
+Sitemap: https://djmatari.com/news-sitemap.xml

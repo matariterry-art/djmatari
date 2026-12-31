@@ -1,0 +1,35 @@
+name: Wire
+# Every hour: pull music headlines, rebuild the pages, commit only if something changed.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["data/**", "build.py", "wire.py", ".github/workflows/wire.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: wire
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Pull headlines and rebuild
+        run: python3 wire.py && python3 build.py
+      - name: Commit if changed
+        run: |
+          git config user.name "djmatari-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs data/wire.json
+          git diff --cached --quiet && { echo "no changes"; exit 0; }
+          git commit -m "Auto: refresh the newsroom"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+      - name: Tell search engines about new pages
+        if: github.event_name != 'schedule'
+        continue-on-error: true
+        run: python3 tools/indexnow.py
