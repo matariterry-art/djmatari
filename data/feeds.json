@@ -1,3 +1,117 @@
-{"_note":"Outlets the newsroom pulls headlines from every hour. Headline, outlet name and link only. A feed that fails is skipped.",
- "feeds":[["Billboard","https://www.billboard.com/feed/"],["Rolling Stone","https://www.rollingstone.com/music/feed/"],["Music Business Worldwide","https://www.musicbusinessworldwide.com/feed/"],["VIBE","https://www.vibe.com/feed/"],["Variety","https://variety.com/v/music/feed/"],["Pitchfork","https://pitchfork.com/feed/feed-news/rss"],["DJ Mag","https://djmag.com/rss.xml"],["Rated R&B","https://ratedrnb.com/feed/"]],
- "skip_words":["arrest","murder","rape","sexual","assault","abuse","kill","shooting","shot","dead","dies","death","obituary","prison","jail","lawsuit","sued","suing","charged","court","trial","drug","overdose","sex","incest","suicide","stabb","kidnap","crime","theft","stole","guilty","felony","police","shop ","how to buy"," deal on","best deals"]}
+{
+ "_note": "Outlets the newsroom pulls headlines from every hour, by section. Headline, outlet name and link only. A feed that fails is skipped.",
+ "sections": {
+  "music": [
+   [
+    "Billboard",
+    "https://www.billboard.com/feed/"
+   ],
+   [
+    "Rolling Stone",
+    "https://www.rollingstone.com/music/feed/"
+   ],
+   [
+    "VIBE",
+    "https://www.vibe.com/feed/"
+   ],
+   [
+    "Variety",
+    "https://variety.com/v/music/feed/"
+   ],
+   [
+    "Pitchfork",
+    "https://pitchfork.com/feed/feed-news/rss"
+   ],
+   [
+    "DJ Mag",
+    "https://djmag.com/rss.xml"
+   ],
+   [
+    "Rated R&B",
+    "https://ratedrnb.com/feed/"
+   ]
+  ],
+  "entertainment": [
+   [
+    "Variety",
+    "https://variety.com/feed/"
+   ],
+   [
+    "Deadline",
+    "https://deadline.com/feed/"
+   ],
+   [
+    "The Hollywood Reporter",
+    "https://www.hollywoodreporter.com/feed/"
+   ],
+   [
+    "The Wrap",
+    "https://www.thewrap.com/feed/"
+   ]
+  ],
+  "business": [
+   [
+    "Music Business Worldwide",
+    "https://www.musicbusinessworldwide.com/feed/"
+   ],
+   [
+    "Billboard",
+    "https://www.billboard.com/c/business/feed/"
+   ],
+   [
+    "Digital Music News",
+    "https://www.digitalmusicnews.com/feed/"
+   ],
+   [
+    "Music Ally",
+    "https://musically.com/feed/"
+   ],
+   [
+    "Hypebot",
+    "https://www.hypebot.com/feed/"
+   ]
+  ]
+ },
+ "skip_words": [
+  "arrest",
+  "murder",
+  "rape",
+  "sexual",
+  "assault",
+  "abuse",
+  "kill",
+  "shooting",
+  "shot",
+  "dead",
+  "dies",
+  "death",
+  "obituary",
+  "prison",
+  "jail",
+  "lawsuit",
+  "sued",
+  "suing",
+  "charged",
+  "court",
+  "trial",
+  "drug",
+  "overdose",
+  "sex",
+  "incest",
+  "suicide",
+  "stabb",
+  "kidnap",
+  "crime",
+  "theft",
+  "stole",
+  "guilty",
+  "felony",
+  "police",
+  "shop ",
+  "how to buy",
+  " deal on",
+  "best deals",
+  "oscar",
+  "academy award"
+ ]
+}

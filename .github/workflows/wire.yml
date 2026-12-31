@@ -32,4 +32,4 @@ jobs:
       - name: Tell search engines about new pages
         if: github.event_name != 'schedule'
         continue-on-error: true
-        run: python3 tools/indexnow.py
+        run: sleep 90 && python3 tools/indexnow.py

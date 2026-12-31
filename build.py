@@ -81,9 +81,15 @@ def story_card(s, big=False):
         " big" if big else "", s["slug"], e(s["image"]), e(s["alt"]), e(s["kind"]), nice(s["date"]), s["slug"], e(s["title"]), e(s["dek"]))
 
 
-def wire_list(n):
+SECTIONS = [("music", "Music"), ("entertainment", "Entertainment"), ("business", "The business")]
+
+
+def wire_list(n, section=None):
+    """One section's headlines, or a mix that takes turns between the sections."""
+    lists = [[w for w in WIRE if w["section"] == k] for k, _ in SECTIONS if section in (None, k)]
+    mix = [l[i] for i in range(n) for l in lists if i < len(l)]
     rows = "".join('<li><a %s>%s</a><small>%s · %s</small></li>' % (
-        ext(w["url"]), e(w["title"]), e(w["source"]), "{0:%b} {0.day}".format(datetime.fromisoformat(w["time"]).astimezone(PT))) for w in WIRE[:n])
+        ext(w["url"]), e(w["title"]), e(w["source"]), "{0:%b} {0.day}".format(datetime.fromisoformat(w["time"]).astimezone(PT))) for w in mix[:n])
     return '<ul class="wire">%s</ul>' % (rows or "<li>Headlines are refreshing. Check back within the hour.</li>")
 
 
@@ -144,7 +150,7 @@ def p_home():
 <div class="grid3">{"".join(product_card(p) for p in PRODUCTS[:3])}</div><p class="fine">{shop_note()}</p></div></section>
 <section class="band"><div class="in"><div class="head"><h2>Newsroom</h2><a href="newsroom.html">All stories</a></div>
 <div class="news"><div>{story_card(OWN[0], True)}</div><div>{"".join(story_card(s) for s in OWN[1:3])}</div>
-<div class="side"><h3>Music headlines</h3>{wire_list(5)}</div></div></div></section>
+<div class="side"><h3>Industry headlines</h3>{wire_list(6)}</div></div></div></section>
 <section class="band ivory"><div class="in"><div class="head"><h2>The music</h2><a href="music.html">Full catalog</a></div>{singles()}</div></section>
 {proof()}
 <section class="split"><img src="img/dj-matari-hat.jpg" alt="DJ Matari in a brown fedora and dark sunglasses at dusk" loading="lazy"><div><h2>Bring DJ Matari to your city</h2>
@@ -181,12 +187,17 @@ def p_shop():
 <section class="band"><div class="in"><div class="head"><h2>Read the author</h2><a href="books.html">About the series</a></div><div class="books">{"".join(map(book_card, BOOKS[:3]))}</div></div></section>{fan_band()}'''
 
 
+def shop_strip(items):
+    return '<section class="band ivory"><div class="in"><div class="head"><h2>From the shop</h2><a href="shop.html">See everything</a></div><div class="grid3">%s</div></div></section>' % "".join(map(product_card, items))
+
+
 def p_newsroom():
-    return f'''<section class="band top"><div class="in"><h1>Newsroom</h1><p class="intro">Official news from DJ Matari, plus music headlines from around the industry, refreshed every hour.</p>
+    cols = "".join('<div id="%s"><h2>%s</h2>%s</div>' % (k, t, wire_list(10, k)) for k, t in SECTIONS)
+    return f'''<section class="band top"><div class="in"><h1>Newsroom</h1><p class="intro">Music, entertainment and the business of the business. Our own stories first, then the industry's headlines, refreshed every hour.</p>
 <div class="news"><div>{story_card(OWN[0], True)}</div><div>{"".join(story_card(s) for s in OWN[1:4])}</div>
 <div class="side"><h3>Releases and features</h3>{elsewhere_list()}</div></div></div></section>
-<section class="band wine"><div class="in"><div class="head"><h2>Music headlines</h2><span>Each headline opens at the outlet that reported it</span></div><div class="cols">{wire_list(24)}</div></div></section>
-<section class="band ivory"><div class="in"><div class="head"><h2>From the shop</h2><a href="shop.html">See everything</a></div><div class="grid3">{"".join(map(product_card, PRODUCTS[3:6]))}</div></div></section>{fan_band()}'''
+<section class="band wine"><div class="in"><div class="desk">{cols}</div><p class="fine">Each headline opens at the outlet that reported it.</p></div></section>
+{shop_strip(PRODUCTS[3:6])}{fan_band()}'''
 
 
 def p_story(s):
@@ -197,7 +208,7 @@ def p_story(s):
     return f'''<article class="band top read"><div class="in"><div class="col"><h1>{e(s["title"])}</h1><p class="intro">{e(s["dek"])}</p><small>DJ Matari Newsroom · {nice(s["date"])}</small></div>
 <img class="{cls}" src="img/{e(s["image"])}" alt="{e(s["alt"])}"><div class="col">{body}
 <div class="btns share"><a class="btn line" {ext("https://www.facebook.com/sharer/sharer.php?u=" + quote(link, ""))}>Share on Facebook</a><a class="btn line" {ext("https://twitter.com/intent/tweet?url=" + quote(link, "") + "&text=" + quote(s["title"]))}>Post on X</a><a class="btn line" {ext("https://api.whatsapp.com/send?text=" + quote(s["title"] + " " + link))}>WhatsApp</a></div></div></div></article>
-<section class="band wine"><div class="in"><h2>More from the newsroom</h2><div class="grid2">{more}</div></div></section>{fan_band()}'''
+<section class="band wine"><div class="in"><h2>More from the newsroom</h2><div class="grid2">{more}</div></div></section>{shop_strip(PRODUCTS[:3])}{fan_band()}'''
 
 
 def p_books():
@@ -260,7 +271,7 @@ PAGES = {
     "index": ("DJ Matari | Official Site: Music, Merch and News", DESC, p_home),
     "music": ("Music by DJ Matari: “Make the Night Move” and More", "Listen to every DJ Matari single: “Make the Night Move,” “It Gets Sweeter” and “Greatness.” Spotify, Apple Music, Deezer and more.", p_music),
     "shop": ("DJ Matari Merch: Tees, Hoodies, Caps and Posters", "Official DJ Matari merch. The “Make the Night Move” drop: tees, hoodie, cap, tote and poster.", p_shop),
-    "newsroom": ("DJ Matari Newsroom: Official News and Music Headlines", "Official DJ Matari news and releases, plus music industry headlines refreshed every hour.", p_newsroom),
+    "newsroom": ("DJ Matari Newsroom: Music, Entertainment and Business News", "Music, entertainment and music business news from DJ Matari: original stories, plus industry headlines refreshed every hour.", p_newsroom),
     "books": ("Books by Terry Bryant (DJ Matari): The Hollywood Now Series", "Six ebooks on Hollywood, AI and money by Terry Bryant, $9.99 each.", p_books),
     "about": ("About DJ Matari | Los Angeles DJ, Songwriter and Producer", "DJ Matari is the stage name of Terry Bryant: Los Angeles DJ, songwriter, producer, publicist and author.", p_about),
     "press": ("DJ Matari Press Kit: Bio, Photos and Song Facts", "Bio, photos, song facts and media contact for DJ Matari and “Make the Night Move.”", p_press),
@@ -356,7 +367,7 @@ def build():
             BASE, s["slug"], s["date"], xesc(s["title"])) for s in fresh))
     items = "".join('<item><title>%s</title><link>%s%s.html</link><guid>%s%s.html</guid><pubDate>%s</pubDate><description>%s</description><media:content url="%simg/%s" medium="image"/></item>' % (
         xesc(s["title"]), BASE, s["slug"], BASE, s["slug"], format_datetime(datetime.strptime(s["date"], "%Y-%m-%d").replace(hour=12, tzinfo=PT)), xesc(s["dek"]), BASE, s["image"]) for s in OWN)
-    write("docs/feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>DJ Matari Newsroom</title><link>%s</link><description>%s</description>%s</channel></rss>\n' % (BASE, xesc(DESC), items))
+    write("docs/feed.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>DJ Matari Newsroom</title><link>%s</link><atom:link rel="self" href="%sfeed.xml"/><atom:link rel="hub" href="https://pubsubhubbub.appspot.com/"/><description>%s</description>%s</channel></rss>\n' % (BASE, BASE, xesc(DESC), items))
     # Google and Meta shopping catalogs read this file. It lists an item only once it has a price and a buy link.
     live = [p for p in PRODUCTS if p["buy"] and p["price"]]
     write("docs/products.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>DJ Matari Shop</title><link>%sshop.html</link><description>Official DJ Matari merch</description>%s</channel></rss>\n' % (BASE, "".join(

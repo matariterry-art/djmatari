@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pulls music headlines from data/feeds.json into data/wire.json.
+"""Pulls music, entertainment and business headlines from data/feeds.json into data/wire.json.
 
 Headline, outlet, time and link only: no article text and no photos are
 copied. Crime, death and court stories are skipped (skip_words), because this
@@ -40,9 +40,9 @@ def parse(raw, source):
     return out
 
 
-def pick(items, skip, now, limit=24, per=5):
+def pick(items, skip, now, seen, limit=12, per=4):
     bad = re.compile(r"\b(?:%s)" % "|".join(map(re.escape, skip)), re.I)
-    cut, seen, count, out = (now - timedelta(days=4)).isoformat(), set(), {}, []
+    cut, count, out = (now - timedelta(days=4)).isoformat(), {}, []
     ahead = (now + timedelta(minutes=10)).isoformat()
     for i in sorted(items, key=lambda x: x["time"], reverse=True):
         key = i["title"].lower()
@@ -55,21 +55,22 @@ def pick(items, skip, now, limit=24, per=5):
 
 
 def main():
-    cfg, items = json.load(open("data/feeds.json", encoding="utf-8")), []
-    for name, url in cfg["feeds"]:
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            got = parse(urllib.request.urlopen(req, timeout=20).read(), name)
-            items += got
-            print("ok  ", name, len(got))
-        except Exception as e:
-            print("skip", name, type(e).__name__)
-    kept = pick(items, cfg["skip_words"], datetime.now(timezone.utc))
-    if not kept:
-        print("no headlines this run; keeping the last good list")
-        return
-    json.dump(kept, open("data/wire.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    print("kept", len(kept))
+    cfg = json.load(open("data/feeds.json", encoding="utf-8"))
+    last, now, seen, wire = json.load(open("data/wire.json", encoding="utf-8")), datetime.now(timezone.utc), set(), []
+    for section in ("business", "music", "entertainment"):  # a story in two feeds goes to the narrower section
+        items = []
+        for name, url in cfg["sections"][section]:
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": UA})
+                got = parse(urllib.request.urlopen(req, timeout=20).read(), name)
+                items += got
+                print("ok  ", section, name, len(got))
+            except Exception as e:
+                print("skip", section, name, type(e).__name__)
+        kept = pick(items, cfg["skip_words"], now, seen) or [i for i in last if i.get("section") == section]
+        wire += [dict(i, section=section) for i in kept]
+        print("kept", section, len(kept))
+    json.dump(wire, open("data/wire.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 
 
 if __name__ == "__main__":
