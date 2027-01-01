@@ -66,7 +66,7 @@ def product_card(p):
 def shop_note():
     if all(p["buy"] for p in PRODUCTS):
         return "Printed to order and shipped to your door."
-    return ("The first drop is open for reservations. Nothing is charged when you reserve: write to "
+    return ("Every piece is open for reservations. Nothing is charged when you reserve: write to "
             '<a href="%s">%s</a> and you get the checkout link first.' % (mail(S["email_general"], "Merch reservation"), e(S["email_general"])))
 
 
@@ -140,13 +140,22 @@ def packages():
 
 
 # ------------------------------------------------------------ pages
+def new_year():
+    """New Year's greeting on the home page; drops itself after January 10, 2027 (Los Angeles)."""
+    return (datetime.now(timezone.utc) - timedelta(hours=8)).strftime("%Y-%m-%d") <= "2027-01-10"
+
+
 def p_home():
+    if new_year():
+        tag, lyric, lead = "Happy New Year from DJ Matari", "Come make this New Year’s night move as we bring in 2027. I saved a little room for you.", "Hear it, then wear it: reserve the 2027 New Year’s drop"
+    else:
+        tag, lyric, lead = "The new single, out now worldwide", "“Come make the night move, I saved a little room for you.”", "Hear it, then wear it: see the 2027 drop"
     return f'''
-<section class="hero"><div class="say"><p class="tagline">The new single, out now worldwide</p><h1>Make the Night Move</h1>
-<p class="lyric">“Come make the night move, I saved a little room for you.”</p>{listen(SINGLE, 2)}
-<p class="more"><a href="shop.html">Hear it, then wear it: see the first drop</a></p><p class="more"><a href="make-the-night-move.html">All streaming links and the story of the song</a></p></div>
+<section class="hero"><div class="say"><p class="tagline">{tag}</p><h1>Make the Night Move</h1>
+<p class="lyric">{lyric}</p>{listen(SINGLE, 2)}
+<p class="more"><a href="shop.html">{lead}</a></p><p class="more"><a href="make-the-night-move.html">All streaming links and the story of the song</a></p></div>
 <img src="img/make-the-night-move-cover.jpg" alt="Make the Night Move cover: DJ Matari in a rose-embroidered tuxedo under pink neon and a night skyline" width="1400" height="1400"></section>
-<section class="band ivory"><div class="in"><div class="head"><h2>The first drop</h2><a href="shop.html">See the whole shop</a></div>
+<section class="band ivory"><div class="in"><div class="head"><h2>The 2027 New Year’s drop</h2><a href="shop.html">See the whole shop</a></div>
 <div class="grid3">{"".join(product_card(p) for p in PRODUCTS[:3])}</div><p class="fine">{shop_note()}</p></div></section>
 <section class="band"><div class="in"><div class="head"><h2>Newsroom</h2><a href="newsroom.html">All stories</a></div>
 <div class="news"><div>{story_card(OWN[0], True)}</div><div>{"".join(story_card(s) for s in OWN[1:3])}</div>
@@ -183,7 +192,8 @@ def p_release(r):
 
 
 def p_shop():
-    return f'''<section class="band ivory top"><div class="in"><h1>The first drop</h1><p class="intro">{shop_note()}</p><div class="grid3">{"".join(map(product_card, PRODUCTS))}</div></div></section>
+    return f'''<section class="band ivory top"><div class="in"><h1>The 2027 New Year’s drop</h1><p class="intro">{shop_note()}</p><div class="grid3">{"".join(product_card(p) for p in PRODUCTS if p.get("drop") == "2027")}</div></div></section>
+<section class="band ivory"><div class="in"><div class="head"><h2>The first drop</h2></div><div class="grid3">{"".join(product_card(p) for p in PRODUCTS if p.get("drop") != "2027")}</div></div></section>
 <section class="band"><div class="in"><div class="head"><h2>Read the author</h2><a href="books.html">About the series</a></div><div class="books">{"".join(map(book_card, BOOKS[:3]))}</div></div></section>{fan_band()}'''
 
 

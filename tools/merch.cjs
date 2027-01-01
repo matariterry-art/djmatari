@@ -11,6 +11,9 @@ const D={
  good:a=>T(500,400,186,'Cor',a,'just sound')+T(500,570,186,'Cor',a,'good together')+T(500,710,48,'Anton',a,'DJ MATARI','letter-spacing="16"'),
  script:(a,b)=>T(500,372,166,'GV',a,'Make the Night')+T(500,800,440,'Anton',b,'MOVE','textLength="860" lengthAdjust="spacingAndGlyphs"'),
  name:a=>T(500,560,215,'Anton',a,'MATARI','textLength="800" lengthAdjust="spacingAndGlyphs"'),
+ newyear:(a,b,g)=>T(500,215,190,'Anton',a,'MAKE THE','textLength="860" lengthAdjust="spacingAndGlyphs"')+T(500,490,290,'Anton',g,'NEW YEAR','textLength="860" lengthAdjust="spacingAndGlyphs"')+T(500,790,330,'Anton',b,'MOVE','textLength="860" lengthAdjust="spacingAndGlyphs"')+T(500,925,92,'Anton',g,'2027','letter-spacing="40"'),
+ script27:(a,g)=>T(500,322,166,'GV',a,'Make the Night')+T(500,700,400,'Anton',a,'MOVE','textLength="860" lengthAdjust="spacingAndGlyphs"')+T(500,900,150,'Anton',g,'2027','letter-spacing="60"'),
+ name27:g=>T(500,520,215,'Anton',g,'MATARI','textLength="800" lengthAdjust="spacingAndGlyphs"')+T(500,640,96,'Anton','#f3ecdf','2027','letter-spacing="30"'),
  room:(a,b)=>T(500,300,220,'Cor',a,'I saved')+T(500,500,220,'Cor',a,'a little room')+T(500,700,220,'Cor',a,'for you')+T(500,860,54,'Anton',b,'DJ MATARI','letter-spacing="16"')};
 const put=(d,x,y,w,o=1)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 1000 1000" opacity="${o}">${d}</svg>`;
 const defs=`<defs>
@@ -50,13 +53,16 @@ const cover=`data:image/jpeg;base64,${b64('docs/img/make-the-night-move-cover.jp
 const poster=wrap('#3b0c16',`<rect x="222" y="172" width="796" height="896" fill="#000" opacity=".5" filter="url(#bl)"/><rect x="200" y="140" width="800" height="900" fill="#0c0a0a"/><rect x="214" y="154" width="772" height="872" fill="#f1ebe0"/><image href="${cover}" x="262" y="200" width="676" height="676"/><text x="600" y="962" font-family="Anton" font-size="46" letter-spacing="13" text-anchor="middle" fill="#14090c">KING OF THE CITY</text><path d="M214 154H986L560 1026H214Z" fill="#fff" opacity=".045"/>`);
 const ivory='#f3ecdf',rose='#e0243b',gold='#d9b878',ink='#160c0e';
 const M={
+ 'newyear-tee':tee('#1a0d2e','#121012','#1d1a1d','#00000088',put(D.newyear(ivory,rose,gold),415,345,370)),
+ 'newyear-hoodie':hoodie('#c9a869','#141113','#0c0a0b','#00000066',put(D.script27(ivory,gold),420,475,360)),
+ 'newyear-cap':cap('#3b0c16','#5b0d1a',put(D.name27(gold),400,290,420)),
  'night-tee':tee('#7d1020','#121012','#1d1a1d','#00000088',put(D.night(ivory,rose),415,350,370)),
  'together-tee':tee('#2a0b14','#efe7d9','#e2d8c6','#0000001f',put(D.good(ink),365,270,470)),
  'night-hoodie':hoodie('#d8cbb6','#5b0d1a','#4a0813','#00000055',put(D.script(ivory,ivory),420,485,360)),
  'matari-cap':cap('#c9a869','#141113',put(D.name(gold),400,290,420)),
  'room-tote':tote('#5c0f1c','#efe6d5',put(D.room(ink,rose),350,500,500)),
  'king-poster':poster};
-const P={'night-move-for-dark':D.night(ivory,rose),'night-move-for-light':D.night(ink,rose),'good-together-for-light':D.good(ink),'good-together-for-dark':D.good(ivory),'night-move-script-for-dark':D.script(ivory,ivory),'matari-cap-gold':D.name(gold),'little-room-for-light':D.room(ink,rose)};
+const P={'new-year-move-2027-for-dark':D.newyear(ivory,rose,gold),'night-move-2027-script-for-dark':D.script27(ivory,gold),'matari-2027-cap':D.name27(gold),'night-move-for-dark':D.night(ivory,rose),'night-move-for-light':D.night(ink,rose),'good-together-for-light':D.good(ink),'good-together-for-dark':D.good(ivory),'night-move-script-for-dark':D.script(ivory,ivory),'matari-cap-gold':D.name(gold),'little-room-for-light':D.room(ink,rose)};
 (async()=>{const b=await chromium.launch(),p=await b.newPage();
  await p.setViewportSize({width:1200,height:1200});
  for(const k in M){await p.setContent(`<style>${css}</style>${M[k]}`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(150);await p.screenshot({path:`${root}/docs/img/merch-${k}.jpg`,type:'jpeg',quality:86})}
