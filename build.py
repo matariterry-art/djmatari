@@ -148,12 +148,14 @@ def new_year():
 def p_home():
     if new_year():
         tag, lyric, lead = "Happy New Year from DJ Matari", "Come make this New Year’s night move as we bring in 2027. I saved a little room for you.", "Hear it, then wear it: reserve the 2027 New Year’s drop"
+        film = '<p class="more"><a href="bring-in-2027-make-the-night-move.html">Watch the New Year’s video</a></p>'
     else:
         tag, lyric, lead = "The new single, out now worldwide", "“Come make the night move, I saved a little room for you.”", "Hear it, then wear it: see the 2027 drop"
+        film = ""
     return f'''
 <section class="hero"><div class="say"><p class="tagline">{tag}</p><h1>Make the Night Move</h1>
 <p class="lyric">{lyric}</p>{listen(SINGLE, 2)}
-<p class="more"><a href="shop.html">{lead}</a></p><p class="more"><a href="make-the-night-move.html">All streaming links and the story of the song</a></p></div>
+<p class="more"><a href="shop.html">{lead}</a></p>{film}<p class="more"><a href="make-the-night-move.html">All streaming links and the story of the song</a></p></div>
 <img src="img/make-the-night-move-cover.jpg" alt="Make the Night Move cover: DJ Matari in a rose-embroidered tuxedo under pink neon and a night skyline" width="1400" height="1400"></section>
 <section class="band ivory"><div class="in"><div class="head"><h2>The 2027 New Year’s drop</h2><a href="shop.html">See the whole shop</a></div>
 <div class="grid3">{"".join(product_card(p) for p in PRODUCTS[:3])}</div><p class="fine">{shop_note()}</p></div></section>
@@ -214,9 +216,10 @@ def p_story(s):
     body = "".join("<h2>%s</h2>" % e(p[3:]) if p.startswith("## ") else "<p>%s</p>" % rich(p) for p in s["body"])
     link = BASE + s["slug"] + ".html"
     more = "".join(story_card(o) for o in OWN if o is not s)
+    film = '<video controls playsinline preload="none" poster="img/%s" width="1080" height="1920" style="display:block;width:min(100%%,400px);height:auto;margin:0 auto 32px"><source src="video/%s" type="video/mp4"></video>' % (e(s["poster"]), e(s["video"])) if s.get("video") else ""
     cls = "tall" if s["image"].startswith("book-") else ""
     return f'''<article class="band top read"><div class="in"><div class="col"><h1>{e(s["title"])}</h1><p class="intro">{e(s["dek"])}</p><small>DJ Matari Newsroom · {nice(s["date"])}</small></div>
-<img class="{cls}" src="img/{e(s["image"])}" alt="{e(s["alt"])}"><div class="col">{body}
+<img class="{cls}" src="img/{e(s["image"])}" alt="{e(s["alt"])}"><div class="col">{film}{body}
 <div class="btns share"><a class="btn line" {ext("https://www.facebook.com/sharer/sharer.php?u=" + quote(link, ""))}>Share on Facebook</a><a class="btn line" {ext("https://twitter.com/intent/tweet?url=" + quote(link, "") + "&text=" + quote(s["title"]))}>Post on X</a><a class="btn line" {ext("https://api.whatsapp.com/send?text=" + quote(s["title"] + " " + link))}>WhatsApp</a></div></div></div></article>
 <section class="band wine"><div class="in"><h2>More from the newsroom</h2><div class="grid2">{more}</div></div></section>{shop_strip(PRODUCTS[:3])}{fan_band()}'''
 
